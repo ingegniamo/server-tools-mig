@@ -80,6 +80,10 @@ class TestBaseException(TransactionCase):
     @classmethod
     def restore_exception_rule(cls):
         cls.registry["exception.rule"]._base_classes__ = cls.originExceptionRuleClasses
+        # Set the model up again with its original bases: a later registry setup in
+        # the same run (tests of another module) asserts that bases and base classes
+        # match on every model already set up.
+        cls.registry._setup_models__(cls.env.cr, ["exception.rule"])
 
     @patch_base_exception_method_env
     def test_valid(self):
